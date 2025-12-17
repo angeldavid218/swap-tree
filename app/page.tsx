@@ -1,65 +1,156 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+export default function SwapPage() {
+  const [fromAmount, setFromAmount] = useState("");
+  const [toAmount, setToAmount] = useState("");
+  const [fromToken, setFromToken] = useState("SOL");
+  const [toToken, setToToken] = useState("USDC");
+
+  const handleSwap = () => {
+    // Swap logic would go here
+    console.log(`Swapping ${fromAmount} ${fromToken} to ${toToken}`);
+  };
+
+  const handleSwitchTokens = () => {
+    const tempToken = fromToken;
+    const tempAmount = fromAmount;
+    setFromToken(toToken);
+    setToToken(tempToken);
+    setFromAmount(toAmount);
+    setToAmount(tempAmount);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+      <div className="card bg-base-100 shadow-2xl w-full max-w-md border border-base-300">
+        <div className="card-body p-6 sm:p-8">
+          <h2 className="card-title text-3xl font-bold mb-6 pb-2 border-b border-base-300">
+            Swap Tokens
+          </h2>
+
+          {/* From Token Input */}
+          <div className="form-control w-full mb-6">
+            <label className="label pb-2">
+              <span className="label-text font-semibold text-base">From</span>
+              <span className="label-text-alt text-sm opacity-70">
+                Balance: 0.00
+              </span>
+            </label>
+            <div className="input-group">
+              <input
+                type="number"
+                placeholder="0.0"
+                className="input input-bordered w-full text-lg font-medium focus:input-primary"
+                value={fromAmount}
+                onChange={(e) => setFromAmount(e.target.value)}
+              />
+              <select
+                className="select select-bordered font-semibold min-w-[120px] focus:select-primary"
+                value={fromToken}
+                onChange={(e) => setFromToken(e.target.value)}
+              >
+                <option>SOL</option>
+                <option>USDC</option>
+                <option>USDT</option>
+                <option>ETH</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Swap Button */}
+          <div className="flex justify-center my-1 -mb-2 relative z-10">
+            <button
+              className="btn btn-circle btn-outline btn-sm hover:btn-primary hover:scale-110 transition-all duration-200 shadow-md"
+              onClick={handleSwitchTokens}
+              aria-label="Switch tokens"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {/* To Token Input */}
+          <div className="form-control w-full mb-6">
+            <label className="label pb-2">
+              <span className="label-text font-semibold text-base">To</span>
+              <span className="label-text-alt text-sm opacity-70">
+                Balance: 0.00
+              </span>
+            </label>
+            <div className="input-group">
+              <input
+                type="number"
+                placeholder="0.0"
+                className="input input-bordered w-full text-lg font-medium focus:input-primary bg-base-200"
+                value={toAmount}
+                onChange={(e) => setToAmount(e.target.value)}
+                readOnly
+              />
+              <select
+                className="select select-bordered font-semibold min-w-[120px] focus:select-primary"
+                value={toToken}
+                onChange={(e) => setToToken(e.target.value)}
+              >
+                <option>SOL</option>
+                <option>USDC</option>
+                <option>USDT</option>
+                <option>ETH</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Swap Info */}
+          <div className="bg-base-200 rounded-xl p-5 mb-6 border border-base-300">
+            <div className="space-y-3">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-base-content/60 font-medium">Rate</span>
+                <span className="font-semibold">
+                  1 {fromToken} = 0.00 {toToken}
+                </span>
+              </div>
+              <div className="divider my-0 h-0.5"></div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-base-content/60 font-medium">
+                  Price Impact
+                </span>
+                <span className="text-success font-semibold">0.01%</span>
+              </div>
+              <div className="divider my-0 h-0.5"></div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-base-content/60 font-medium">
+                  Network Fee
+                </span>
+                <span className="font-semibold">~$0.00</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Swap Button */}
+          <div className="card-actions mt-2">
+            <button
+              className="btn btn-primary w-full text-lg font-semibold h-14 shadow-lg hover:shadow-xl transition-all duration-200"
+              onClick={handleSwap}
+              disabled={!fromAmount || parseFloat(fromAmount) <= 0}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Swap
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
