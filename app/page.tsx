@@ -1,25 +1,45 @@
 "use client";
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createSolanaRpc, devnet, KeyPairSigner, lamports } from "@solana/kit";
+import { getLocalWallet } from "./utils/getLocalWallet";
 
 export default function SwapPage() {
   const [fromAmount, setFromAmount] = useState("");
   const [toAmount, setToAmount] = useState("");
   const [fromToken, setFromToken] = useState("SOL");
   const [toToken, setToToken] = useState("USDC");
+  const [wallet, setWallet] = useState<KeyPairSigner | null>(null);
 
-  const handleSwap = () => {
-    // Swap logic would go here
-    console.log(`Swapping ${fromAmount} ${fromToken} to ${toToken}`);
+  const poolAddress = "3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt";
+  const mintAddress = "So11111111111111111111111111111111111111112";
+  const amount = BigInt(1_000_000); // 0.001 WSOL (SOL has 9 decimals)
+  const slippageTolerance = 100; // 100bps = 1%
+
+  useEffect(() => {
+    connectToPool();
+  }, []);
+
+  const connectToPool = async () => {
+    // Only load on client side
+    if (typeof window === "undefined") return;
+
+    try {
+      const { setWhirlpoolsConfig } = await import("@orca-so/whirlpools");
+      await setWhirlpoolsConfig("solanaDevnet");
+    } catch (error) {
+      console.error("Error loading Whirlpools:", error);
+    }
   };
 
-  const handleSwitchTokens = () => {
-    const tempToken = fromToken;
-    const tempAmount = fromAmount;
-    setFromToken(toToken);
-    setToToken(tempToken);
-    setFromAmount(toAmount);
-    setToAmount(tempAmount);
+  const setTokenToWallet = async () => {
+    const response = await fetch("/api/wallet");
+    const data = await response.json();
+    const wallet = data.wallet;
+    const devnetRpc = createSolanaRpc(devnet("https://api.devnet.solana.com"));
+    devnetRpc
+      .requestAirdrop(wallet.address, lamports(BigInt(1000000000)))
+      .send();
+    setWallet(wallet);
   };
 
   return (
@@ -29,7 +49,12 @@ export default function SwapPage() {
           <h2 className="card-title text-3xl font-bold mb-6 pb-2 border-b border-base-300">
             Swap Tokens
           </h2>
-
+          <button
+            className="btn btn-primary mb-6"
+            onClick={() => setTokenToWallet()}
+          >
+            Request tokens to wallet
+          </button>
           {/* From Token Input */}
           <div className="form-control w-full mb-6">
             <label className="label pb-2">
@@ -63,7 +88,7 @@ export default function SwapPage() {
           <div className="flex justify-center my-1 -mb-2 relative z-10">
             <button
               className="btn btn-circle btn-outline btn-sm hover:btn-primary hover:scale-110 transition-all duration-200 shadow-md"
-              onClick={handleSwitchTokens}
+              //  onClick={handleSwitchTokens}
               aria-label="Switch tokens"
             >
               <svg
@@ -143,7 +168,7 @@ export default function SwapPage() {
           <div className="card-actions mt-2">
             <button
               className="btn btn-primary w-full text-lg font-semibold h-14 shadow-lg hover:shadow-xl transition-all duration-200"
-              onClick={handleSwap}
+              //    onClick={handleSwap}
               disabled={!fromAmount || parseFloat(fromAmount) <= 0}
             >
               Swap
