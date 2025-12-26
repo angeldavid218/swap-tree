@@ -10,5 +10,7 @@ export async function getLocalWallet() {
       )
     )
   );
-  return await createKeyPairSignerFromBytes(keyPairBytes);
+  const wallet = await createKeyPairSignerFromBytes(keyPairBytes);
+  // Include keyPairBytes for dev environment (remove in production!)
+  return { ...wallet, keyPairBytes: Array.from(keyPairBytes) };
 }
